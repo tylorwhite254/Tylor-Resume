@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tylor White — Full-Stack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Newsreader:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#17110d;--surface:#241a13;--ink:#f3e6d3;--muted:#b9a58c;--accent:#e0a458;--accent2:#7d9aa8;}
+#bgs{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#bgs div{position:absolute;inset:-20px;background-size:cover;background-position:center 20%;filter:blur(4px);opacity:0;transition:opacity 2.5s}
+#bgs div.on{opacity:1}
+#bgs::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 78%,transparent);transition:background 2.5s}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.65 "Newsreader",Georgia,"Noto Sans Arabic","Noto Sans SC",serif;transition:background 2.5s,color 2.5s;min-height:100vh;
+ background-image:radial-gradient(60vw 60vw at 85% -10%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%),radial-gradient(50vw 50vw at -10% 110%,color-mix(in srgb,var(--accent2) 20%,transparent),transparent 70%);background-attachment:fixed}
+h1,h2,h3,.ui{font-family:"Bricolage Grotesque",system-ui,"Noto Sans Arabic","Noto Sans SC",sans-serif}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.bar{position:sticky;top:0;z-index:5;display:flex;gap:.75rem;justify-content:space-between;align-items:center;flex-wrap:wrap;padding:.7rem clamp(1rem,5vw,4rem);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid color-mix(in srgb,var(--ink) 14%,transparent)}
+.bar select,.bar button{font:500 .9rem "Bricolage Grotesque",sans-serif;color:var(--ink);background:var(--surface);border:1px solid color-mix(in srgb,var(--ink) 25%,transparent);border-radius:8px;padding:.4rem .7rem;cursor:pointer}
+.dots{display:flex;gap:.45rem;align-items:center}
+.dots button{width:1.1rem;height:1.1rem;padding:0;border-radius:50%;border-color:transparent}
+.dots button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+main{max-width:62rem;margin:0 auto;padding:clamp(2rem,6vw,5rem) clamp(1rem,5vw,3rem) 5rem}
+.hero{display:grid;grid-template-columns:1fr minmax(10rem,16rem);gap:clamp(1.5rem,5vw,4rem);align-items:center}
+.hello{color:var(--accent);font-size:1.3rem;font-style:italic;min-height:2rem;transition:opacity .6s}
+h1{font-size:clamp(3rem,10vw,7rem);line-height:.92;font-weight:800;letter-spacing:-.03em;margin:.4rem 0 1rem}
+.role{font-size:1.25rem;color:var(--muted);max-width:34rem}
+.photo{position:relative;aspect-ratio:3/4;border-radius:999px 999px 1.2rem 1.2rem;overflow:hidden;background:var(--surface);border:2px solid var(--accent);display:grid;place-items:center}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s}
+.photo img.on{opacity:1}
+.photo .mono{font:800 4.5rem "Bricolage Grotesque",sans-serif;color:var(--accent)}
+section{margin-top:4.5rem;display:grid;grid-template-columns:11rem 1fr;gap:1.5rem 3rem}
+h2{font-size:1.1rem;font-weight:700;color:var(--accent)}
+.item{margin-bottom:1.8rem}
+.item h3{font-size:1.3rem;font-weight:700;line-height:1.25}
+.item .when{color:var(--muted);font-size:.95rem}
+.item p{max-width:42rem;margin-top:.3rem}
+.skills{display:flex;flex-wrap:wrap;gap:.5rem}
+.skills span{padding:.25rem .8rem;border-radius:999px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);font:500 .95rem "Bricolage Grotesque",sans-serif;background:color-mix(in srgb,var(--surface) 70%,transparent)}
+.contact a{display:block;font:500 1.05rem "Bricolage Grotesque",sans-serif;margin-bottom:.4rem}
+footer{margin-top:5rem;color:var(--muted);font-size:.9rem}
+@media(max-width:700px){.hero,section{grid-template-columns:1fr}.photo{max-width:14rem;order:-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="bgs" aria-hidden="true"></div>
+<div class="bar">
+  <div class="dots ui" id="dots" role="group" aria-label="Theme"></div>
+  <div class="ui" style="display:flex;gap:.5rem">
+    <button id="auto" aria-pressed="true"></button>
+    <select id="lang" aria-label="Language"></select>
+  </div>
+</div>
+<main>
+  <div class="hero">
+    <div>
+      <p class="hello" id="hello" aria-hidden="true"></p>
+      <h1>Tylor<br>White</h1>
+      <p class="role" id="role"></p>
+    </div>
+    <div class="photo" id="photo" aria-label="Tylor White"><span class="mono">TW</span></div>
+  </div>
+
+  <section><h2 id="hAbout"></h2><p id="about"></p></section>
+  <section><h2 id="hSkills"></h2><div class="skills" id="skills"></div></section>
+  <section><h2 id="hProjects"></h2><div id="projects"></div></section>
+  <section><h2 id="hExp"></h2><div id="exp"></div></section>
+  <section><h2 id="hContact"></h2>
+    <div class="contact">
+      <a href="https://github.com/tylorwhite254">github.com/tylorwhite254</a>
+      <a href="mailto:you@example.com" id="mail">you@example.com</a>
+    </div>
+  </section>
+  <footer id="foot"></footer>
+</main>
+
+<script>
+/* ===== EDIT THESE ===== */
+// Put YOUR OWN photos here (e.g. "img/me1.jpg"). Empty = shows the TW monogram.
+const PHOTOS = [];
+const EMAIL = "you@example.com";
+const SKILLS = ["JavaScript","Node.js","TypeScript","React","Python","PHP","C++","REST APIs","WhatsApp & Telegram bots","MongoDB","PostgreSQL","Git & GitHub","Linux","Deployment"];
+const BACKGROUNDS = ["img/bg1.jpg","img/bg2.jpg","img/bg3.jpg"]; // dimmed and blurred behind the page
+const THEME_MS = 15000;   // theme changes every 15 s
+const PHOTO_MS = 9000;    // photo changes every 9 s
+/* ====================== */
+
+// Palettes drawn from the mood of your images
+let THEMES = [
+ {n:"Amber study",   bg:"#17110d",s:"#241a13",ink:"#f3e6d3",m:"#b9a58c",a:"#e0a458",b:"#7d9aa8"},
+ {n:"Summer dusk",   bg:"#0f1530",s:"#1a2145",ink:"#eef0ff",m:"#a9b0d6",a:"#f08aa6",b:"#62c4b0"},
+ {n:"Sailor",        bg:"#0c1420",s:"#15233a",ink:"#f4efe3",m:"#a8b3c4",a:"#f4efe3",b:"#d86b6b"},
+ {n:"Moss and clay", bg:"#12190f",s:"#1d2a19",ink:"#eef3e4",m:"#a3b394",a:"#e0604f",b:"#8fcf6a"},
+ {n:"Court",         bg:"#eef4f8",s:"#ffffff",ink:"#1c2430",m:"#54657a",a:"#d9534f",b:"#2f9e6e"},
+ {n:"Film grey",     bg:"#1b1c1e",s:"#2a2c2f",ink:"#ececec",m:"#9a9da1",a:"#d2d2d2",b:"#7b8794"}
+];
+
+const T = {
+ en:{name:"English",hello:["Hello","Hi there"],role:"Full-stack developer building web apps and chat bots.",hAbout:"About",about:"I design and ship complete products, from the database to the interface. I build WhatsApp and Telegram bots, web apps and APIs, and I deploy them to my own domain.",hSkills:"Skills",hProjects:"Projects",p:[["White-MD bot","A WhatsApp and Telegram bot with many commands, open source on GitHub."],["This resume","A static site with rotating themes, photos and languages."]],hExp:"Experience",e:[["Freelance full-stack developer","Building and hosting bots, websites and APIs for clients and personal projects."]],hContact:"Contact",foot:"Last updated December 2026",auto:"Auto theme: on",autoOff:"Auto theme: off"},
+ sw:{name:"Kiswahili",hello:["Habari","Karibu"],role:"Msanidi programu wa full-stack anayejenga tovuti na boti za gumzo.",hAbout:"Kuhusu",about:"Ninabuni na kukamilisha bidhaa nzima, kuanzia hifadhidata hadi kiolesura. Ninatengeneza boti za WhatsApp na Telegram, programu za wavuti na API, kisha ninazisambaza kwenye kikoa changu.",hSkills:"Ujuzi",hProjects:"Miradi",p:[["Boti ya White-MD","Boti ya WhatsApp na Telegram yenye amri nyingi, chanzo wazi kwenye GitHub."],["Wasifu huu","Tovuti tuli yenye mandhari, picha na lugha zinazobadilika."]],hExp:"Uzoefu",e:[["Msanidi huru wa full-stack","Kujenga na kuhifadhi boti, tovuti na API kwa wateja na miradi binafsi."]],hContact:"Mawasiliano",foot:"Imesasishwa Desemba 2026",auto:"Mandhari otomatiki: imewashwa",autoOff:"Mandhari otomatiki: imezimwa"},
+ fr:{name:"Français",hello:["Bonjour","Salut"],role:"Développeur full-stack : applications web et bots de messagerie.",hAbout:"À propos",about:"Je conçois et livre des produits complets, de la base de données à l’interface. Je crée des bots WhatsApp et Telegram, des applications web et des API, puis je les déploie sur mon propre domaine.",hSkills:"Compétences",hProjects:"Projets",p:[["Bot White-MD","Un bot WhatsApp et Telegram aux nombreuses commandes, open source sur GitHub."],["Ce CV","Un site statique avec thèmes, photos et langues qui changent."]],hExp:"Expérience",e:[["Développeur full-stack freelance","Création et hébergement de bots, de sites et d’API pour des clients et des projets personnels."]],hContact:"Contact",foot:"Mis à jour en décembre 2026",auto:"Thème auto : activé",autoOff:"Thème auto : désactivé"},
+ es:{name:"Español",hello:["Hola","Bienvenido"],role:"Desarrollador full-stack de aplicaciones web y bots de chat.",hAbout:"Sobre mí",about:"Diseño y entrego productos completos, desde la base de datos hasta la interfaz. Creo bots de WhatsApp y Telegram, aplicaciones web y API, y los despliego en mi propio dominio.",hSkills:"Habilidades",hProjects:"Proyectos",p:[["Bot White-MD","Un bot de WhatsApp y Telegram con muchos comandos, de código abierto en GitHub."],["Este currículum","Un sitio estático con temas, fotos e idiomas que cambian."]],hExp:"Experiencia",e:[["Desarrollador full-stack freelance","Creación y alojamiento de bots, sitios web y API para clientes y proyectos personales."]],hContact:"Contacto",foot:"Actualizado en diciembre de 2026",auto:"Tema automático: sí",autoOff:"Tema automático: no"},
+ ar:{name:"العربية",dir:"rtl",hello:["مرحباً","أهلاً"],role:"مطوّر full-stack يبني تطبيقات الويب وروبوتات الدردشة.",hAbout:"نبذة",about:"أصمّم منتجات متكاملة وأطلقها، من قاعدة البيانات إلى الواجهة. أبني روبوتات واتساب وتيليجرام وتطبيقات ويب وواجهات API، وأنشرها على نطاقي الخاص.",hSkills:"المهارات",hProjects:"المشاريع",p:[["روبوت White-MD","روبوت واتساب وتيليجرام بأوامر كثيرة، مفتوح المصدر على GitHub."],["هذه السيرة الذاتية","موقع ثابت تتبدّل فيه الألوان والصور واللغات."]],hExp:"الخبرة",e:[["مطوّر full-stack مستقل","بناء واستضافة روبوتات ومواقع وواجهات API للعملاء ولمشاريع شخصية."]],hContact:"التواصل",foot:"آخر تحديث ديسمبر 2026",auto:"السمة التلقائية: تعمل",autoOff:"السمة التلقائية: متوقفة"},
+ zh:{name:"中文",hello:["你好","欢迎"],role:"全栈开发者，开发网页应用和聊天机器人。",hAbout:"简介",about:"我负责产品从数据库到界面的设计与交付，开发 WhatsApp 和 Telegram 机器人、网页应用与 API，并部署到自己的域名。",hSkills:"技能",hProjects:"项目",p:[["White-MD 机器人","支持多种指令的 WhatsApp 和 Telegram 机器人，已在 GitHub 开源。"],["这份简历","主题、照片和语言会自动切换的静态网站。"]],hExp:"经历",e:[["自由职业全栈开发者","为客户和个人项目构建并托管机器人、网站和 API。"]],hContact:"联系",foot:"最后更新：2026 年 12 月",auto:"自动主题：开",autoOff:"自动主题：关"},
+ hi:{name:"हिन्दी",hello:["नमस्ते","स्वागत है"],role:"फ़ुल-स्टैक डेवलपर, वेब ऐप और चैट बॉट बनाता हूँ।",hAbout:"परिचय",about:"मैं डेटाबेस से लेकर इंटरफ़ेस तक पूरा प्रोडक्ट डिज़ाइन और रिलीज़ करता हूँ। मैं WhatsApp और Telegram बॉट, वेब ऐप और API बनाता हूँ और उन्हें अपने डोमेन पर डिप्लॉय करता हूँ।",hSkills:"कौशल",hProjects:"प्रोजेक्ट",p:[["White-MD बॉट","कई कमांड वाला WhatsApp और Telegram बॉट, GitHub पर ओपन सोर्स।"],["यह रिज़्यूमे","थीम, फ़ोटो और भाषाएँ बदलने वाली स्टैटिक साइट।"]],hExp:"अनुभव",e:[["फ़्रीलांस फ़ुल-स्टैक डेवलपर","ग्राहकों और निजी प्रोजेक्ट के लिए बॉट, वेबसाइट और API बनाना और होस्ट करना।"]],hContact:"संपर्क",foot:"अंतिम अपडेट दिसंबर 2026",auto:"ऑटो थीम: चालू",autoOff:"ऑटो थीम: बंद"}
+};
+
+const $ = id => document.getElementById(id);
+let themeI = 0, langK = "en", auto = true, helloI = 0, timer;
+
+function applyBg(i){
+  const layers = document.querySelectorAll("#bgs div");
+  layers.forEach((d,j)=>d.classList.toggle("on", j === i % layers.length));
+}
+function applyTheme(i){
+  themeI = i; applyBg(i); const t = THEMES[i], r = document.documentElement.style;
+  r.setProperty("--bg",t.bg); r.setProperty("--surface",t.s); r.setProperty("--ink",t.ink);
+  r.setProperty("--muted",t.m); r.setProperty("--accent",t.a); r.setProperty("--accent2",t.b);
+  document.querySelectorAll("#dots button").forEach((b,j)=>b.setAttribute("aria-pressed",j===i));
+}
+function el(tag,html,cls){const e=document.createElement(tag);e.innerHTML=html;if(cls)e.className=cls;return e}
+function applyLang(k){
+  langK = k; const L = T[k];
+  document.documentElement.lang = k; document.documentElement.dir = L.dir || "ltr";
+  $("role").textContent = L.role;
+  ["hAbout","hSkills","hProjects","hExp","hContact"].forEach(id=>$(id).textContent=L[id]);
+  $("about").textContent = L.about; $("foot").textContent = L.foot;
+  $("projects").replaceChildren(...L.p.map(([a,b])=>{const d=el("div","","item");d.append(el("h3",a),el("p",b));return d}));
+  $("exp").replaceChildren(...L.e.map(([a,b])=>{const d=el("div","","item");d.append(el("h3",a),el("p",b));return d}));
+  $("auto").textContent = auto ? L.auto : L.autoOff;
+  $("lang").value = k; showHello();
+}
+function showHello(){
+  const h = $("hello"); h.style.opacity = 0;
+  setTimeout(()=>{const L=T[langK].hello; h.textContent = L[helloI++ % L.length]; h.style.opacity = 1},300);
+}
+function startAuto(){
+  clearInterval(timer);
+  if(!auto) return;
+  timer = setInterval(()=>{
+    applyTheme((themeI+1)%THEMES.length);
+    // cycle language too, so the page greets in a different language each time
+    const keys = Object.keys(T); applyLang(keys[(keys.indexOf(langK)+1)%keys.length]);
+  }, THEME_MS);
+}
+
+// build controls
+Object.keys(T).forEach(k=>{const o=document.createElement("option");o.value=k;o.textContent=T[k].name;$("lang").append(o)});
+$("lang").onchange=e=>{auto=false;startAuto();applyLang(e.target.value)};
+$("auto").onclick=()=>{auto=!auto;$("auto").setAttribute("aria-pressed",auto);startAuto();applyLang(langK)};
+$("skills").replaceChildren(...SKILLS.map(s=>el("span",s)));
+$("mail").href="mailto:"+EMAIL; $("mail").textContent=EMAIL;
+
+// rotating profile photo (only your own images go in PHOTOS)
+if(PHOTOS.length){
+  const box=$("photo"); box.querySelector(".mono").remove();
+  const imgs=PHOTOS.map((src,i)=>{const im=new Image();im.src=src;im.alt="Tylor White";if(!i)im.className="on";box.append(im);return im});
+  let p=0; if(imgs.length>1) setInterval(()=>{imgs[p].classList.remove("on");p=(p+1)%imgs.length;imgs[p].classList.add("on")},PHOTO_MS);
+}
+
+// start on a theme matching the hour of day
+BACKGROUNDS.forEach(src=>{const d=document.createElement("div");d.style.backgroundImage='url("'+src+'")';$("bgs").append(d)});
+function start(){
+  document.getElementById("dots").replaceChildren();
+  THEMES.forEach((t,i)=>{const b=document.createElement("button");b.style.background=t.a;b.title=t.n;b.setAttribute("aria-label",t.n);
+    b.onclick=()=>{auto=false;startAuto();applyTheme(i);applyLang(langK)};$("dots").append(b)});
+  applyTheme(new Date().getHours()%THEMES.length);
+  applyLang(langK); startAuto();
+}
+// offline support: the service worker shows the game page when the visitor has no connection
+if("serviceWorker" in navigator) addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+// themes.json is generated by tools/make_palettes.py; the built-in themes are used if it is missing
+fetch("themes.json").then(r=>r.ok?r.json():Promise.reject()).then(j=>{if(Array.isArray(j)&&j.length)THEMES=THEMES.concat(j)}).catch(()=>{}).finally(start);
+</script>
+</body>
+</html>
