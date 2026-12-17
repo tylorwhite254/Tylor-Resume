@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Offline — Tylor White</title>
+<style>
+:root{--bg:#28141e;--ink:#ebe4e0;--accent:#b7795a;--accent2:#a9826a}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;display:grid;place-content:center;gap:1rem;padding:1rem;background:var(--bg);color:var(--ink);font:500 1.05rem/1.5 system-ui,sans-serif;transition:background 1.5s;text-align:center}
+h1{font-size:clamp(1.6rem,6vw,2.6rem);line-height:1.1}
+p{max-width:32rem;margin:0 auto;opacity:.85}
+canvas{width:min(92vw,720px);height:auto;aspect-ratio:3/1;border:2px solid var(--accent);border-radius:12px;background:color-mix(in srgb,var(--bg) 85%,#000);touch-action:manipulation;cursor:pointer;display:block;margin:0 auto}
+button,a.btn{font:700 1rem system-ui,sans-serif;color:var(--bg);background:var(--accent);border:0;border-radius:8px;padding:.6rem 1.2rem;cursor:pointer;text-decoration:none;display:inline-block}
+.row{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap}
+#back{display:none}
+:focus-visible{outline:3px solid var(--accent2);outline-offset:3px}
+</style>
+</head>
+<body>
+<h1>You're offline</h1>
+<p>The resume needs a connection, so here's a game while you wait. Press space, arrow up, or tap to jump over the errors.</p>
+<canvas id="c" width="720" height="240" tabindex="0" aria-label="Runner game. Press space or tap to jump."></canvas>
+<div class="row">
+  <span id="score" role="status">Score 0 · Best 0</span>
+  <button id="retry">Check connection</button>
+  <a class="btn" id="back" href="./">You're back online: open the resume</a>
+</div>
+<script>
+const c = document.getElementById("c"), g = c.getContext("2d");
+const W = c.width, H = c.height, GROUND = 190;
+const THEMES = [["#28141e","#ebe4e0","#b7795a"],["#102828","#f3f1ec","#b08874"],["#281f1a","#f8f6f1","#dd6077"],["#1c1a28","#f2f5f9","#e6ad94"]];
+const LABELS = ["404","500","NaN","null","403"];
+let best = 0; try { best = +localStorage.getItem("tw-best") || 0 } catch {}
+let p, obs, speed, score, state, next, themeI = 0, last = 0;
+
+function reset(){
+  p = {x:60, y:GROUND-30, vy:0, w:30, h:30};
+  obs = []; speed = 6; score = 0; next = 70; state = "play"; setTheme(0);
+}
+function setTheme(i){
+  themeI = i % THEMES.length; const [bg,ink,ac] = THEMES[themeI], r = document.documentElement.style;
+  r.setProperty("--bg",bg); r.setProperty("--ink",ink); r.setProperty("--accent",ac);
+}
+function jump(){
+  if(state === "idle" || state === "dead"){ reset(); return }
+  if(p.y >= GROUND - p.h - 0.5) p.vy = -13.5;
+}
+addEventListener("keydown", e => { if(["Space","ArrowUp","KeyW"].includes(e.code)){ e.preventDefault(); jump() } });
+c.addEventListener("pointerdown", e => { e.preventDefault(); jump() });
+
+function step(dt){
+  p.vy += 0.75*dt; p.y = Math.min(GROUND - p.h, p.y + p.vy*dt);
+  if(p.y >= GROUND - p.h) p.vy = 0;
+  next -= speed*dt;
+  if(next <= 0){
+    const w = 40 + Math.random()*24, h = 26 + Math.random()*22;
+    obs.push({x:W+10, w, h, label:LABELS[Math.floor(Math.random()*LABELS.length)]});
+    next = 150 + Math.random()*170 + speed*12;
+  }
+  obs.forEach(o => o.x -= speed*dt);
+  obs = obs.filter(o => o.x + o.w > -10);
+  score += speed*dt*0.1; speed = Math.min(14, 6 + score/90);
+  if(Math.floor(score/100) !== Math.floor((score-speed*dt*0.1)/100)) setTheme(themeI+1);
+  for(const o of obs){
+    if(p.x+4 < o.x+o.w && p.x+p.w-4 > o.x && p.y+p.h > GROUND-o.h+4){ die(); break }
+  }
+}
+function die(){
+  state = "dead";
+  if(score > best){ best = Math.floor(score); try { localStorage.setItem("tw-best", best) } catch {} }
+}
+function draw(){
+  const css = getComputedStyle(document.documentElement);
+  const ink = css.getPropertyValue("--ink").trim(), ac = css.getPropertyValue("--accent").trim();
+  g.clearRect(0,0,W,H);
+  g.strokeStyle = ink; g.globalAlpha = .5; g.beginPath(); g.moveTo(0,GROUND); g.lineTo(W,GROUND); g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = ac; g.fillRect(p.x, p.y, p.w, p.h);
+  g.fillStyle = css.getPropertyValue("--bg").trim(); g.font = "700 14px system-ui,sans-serif"; g.textAlign = "center";
+  g.fillText("{ }", p.x+p.w/2, p.y+p.h/2+5);
+  for(const o of obs){
+    g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(o.x, GROUND-o.h, o.w, o.h);
+    g.fillStyle = ink; g.font = "700 15px system-ui,sans-serif"; g.fillText(o.label, o.x+o.w/2, GROUND-o.h/2+5);
+  }
+  g.fillStyle = ink; g.textAlign = "center"; g.font = "700 20px system-ui,sans-serif";
+  if(state === "idle") g.fillText("Press space or tap to start", W/2, 100);
+  if(state === "dead") { g.fillText("Crashed. Press space or tap to try again", W/2, 100) }
+  document.getElementById("score").textContent = "Score " + Math.floor(score) + " · Best " + best;
+}
+function loop(t){
+  const dt = Math.min(2, (t-last)/16.67 || 1); last = t;
+  if(state === "play") step(dt);
+  draw(); requestAnimationFrame(loop);
+}
+reset(); state = "idle"; requestAnimationFrame(loop);
+
+// connection handling
+const back = document.getElementById("back");
+function online(){ back.style.display = navigator.onLine ? "inline-block" : "none" }
+addEventListener("online", online); addEventListener("offline", online); online();
+document.getElementById("retry").onclick = () => location.reload();
+</script>
+</body>
+</html>
